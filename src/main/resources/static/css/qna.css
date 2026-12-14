@@ -1,0 +1,73 @@
+/* 문의하기 */
+
+.qna-section-title { display: flex; align-items: baseline; gap: 8px; margin: 34px 0 12px; font-size: 17px; font-weight: 700; }
+.qna-section-title small { font-size: 13px; font-weight: 500; color: var(--text-sub); }
+
+/* ---------- 문의 입력 폼 ---------- */
+.qna-form { padding: 26px; }
+.property-tag {
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  padding: 6px 8px 6px 12px; border-radius: 8px; background: var(--accent-soft);
+  font-size: 13px; font-weight: 600; color: var(--accent-dark);
+}
+.property-tag button { border: 0; background: none; color: inherit; font-size: 14px; padding: 0 4px; }
+.qna-form .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.qna-form .field + .field, .qna-form .row-2 + .field { margin-top: 14px; }
+.qna-form .textarea { min-height: 120px; }
+.qna-form-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-top: 16px; }
+.qna-form-foot .checks { display: flex; flex-direction: column; gap: 6px; }
+.qna-form-foot .checks small { color: var(--text-sub); font-size: 12px; margin-left: 22px; }
+
+/* ---------- 문의 목록 ---------- */
+.qna-list { border-top: 2px solid var(--navy); }
+.qna-item { padding: 22px 4px; border-bottom: 1px solid var(--line); }
+.qna-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.qna-item-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; }
+.qna-item-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.qna-meta { margin-top: 2px; font-size: 12px; color: var(--text-sub); }
+.qna-content { margin-top: 10px; font-size: 14px; white-space: pre-wrap; }
+.qna-secret-msg { margin-top: 10px; font-size: 14px; color: var(--text-sub); }
+.qna-item .btn-sm { height: 28px; padding: 0 10px; font-size: 12px; }
+
+.status { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.status.done { background: var(--navy); color: #fff; }
+.status.wait { border: 1px solid var(--line); color: var(--text-sub); }
+
+/* 본인 확인 박스 */
+.verify-box {
+  margin-top: 12px; padding: 14px; max-width: 460px;
+  border: 1.5px dashed #cfc7b9; border-radius: 10px; background: #fcfbf8;
+}
+.verify-box p { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.verify-box .inline { display: flex; gap: 6px; }
+.verify-box .input { height: 36px; }
+.verify-box .msg { margin-top: 6px; font-size: 12px; color: var(--danger); }
+
+/* 수정 폼 */
+.edit-box { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+.edit-box .textarea { min-height: 100px; }
+.edit-box .buttons { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* 답변 / 대댓글 */
+.comments { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.comment { padding: 14px 16px; border-radius: 10px; background: #f1eee8; font-size: 14px; }
+.comment.manager { background: #f1eee8; border-left: 3px solid var(--accent); }
+.comment.user { margin-left: 28px; background: var(--surface); border: 1px solid var(--line); }
+.comment .who { font-size: 13px; font-weight: 700; }
+.comment .who time { margin-left: 6px; font-weight: 400; color: var(--text-sub); font-size: 12px; }
+.comment .text { margin-top: 4px; white-space: pre-wrap; }
+
+.reply-box { margin-top: 10px; display: flex; gap: 6px; }
+.reply-box .textarea { min-height: 44px; height: 44px; padding: 10px 12px; }
+.reply-box .btn { height: 44px; }
+.reply-toggle { margin-top: 10px; }
+
+.qna-empty { padding: 60px 0; text-align: center; color: var(--text-sub); }
+
+@media (max-width: 700px) {
+  .qna-form .row-2 { grid-template-columns: 1fr; }
+  .qna-form-foot { flex-direction: column; align-items: stretch; }
+  .qna-item-head { flex-direction: column; }
+}
+
+.qna-form .row-2 > .field { margin-top: 0; }

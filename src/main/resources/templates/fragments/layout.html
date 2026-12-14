@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<!--
+  fragments/layout.html
+  모든 화면이 같이 쓰는 header / footer 조각 모음
+
+  [사용법] 각 화면에서
+    <header th:replace="~{fragments/layout :: header('list')}"></header>
+    ...
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+  header('메뉴이름') 의 값으로 현재 메뉴에 밑줄(active)이 생김
+    'list'  → 매물 보기
+    'qna'   → 문의하기
+    'write' → 매물 등록
+    ''      → 아무것도 표시 안 함 (메인 화면 등)
+
+  ※ 세션 이름은 loginManager 로 가정
+     (로그인 성공 시 session.setAttribute("loginManager", managerId) )
+-->
+<body>
+
+  <!-- ===================== 헤더 ===================== -->
+  <header class="header" th:fragment="header(menu)">
+    <div class="container">
+      <a th:href="@{/}" class="logo">
+        <span class="logo-mark">MJ</span>
+        <span class="logo-text"><strong>MJ부동산</strong><small>공인중개사사무소</small></span>
+      </a>
+      <nav class="nav">
+        <a th:href="@{/property/list}" th:classappend="${menu == 'list'} ? 'active'">매물 보기</a>
+        <a th:href="@{/property/qna}" th:classappend="${menu == 'qna'} ? 'active'">문의하기</a>
+
+        <!-- 관리자 로그인 상태에서만 -->
+        <th:block th:if="${session.loginManager != null}">
+          <a th:href="@{/property/write}" th:classappend="${menu == 'write'} ? 'active'">매물 등록</a>
+          <a th:href="@{/property/logout}" class="nav-logout">로그아웃</a>
+        </th:block>
+      </nav>
+    </div>
+  </header>
+
+
+  <!-- ===================== 푸터 ===================== -->
+  <footer class="footer" th:fragment="footer">
+    <div class="container">
+      <div>
+        <div class="logo">
+          <span class="logo-mark">MJ</span>
+          <span class="logo-text"><strong>MJ부동산</strong></span>
+        </div>
+        <p class="info">
+          상호 MJ부동산 공인중개사사무소 | 대표 [대표 공인중개사]<br>
+          주소 [사무소 주소] | 연락처 [전화번호]<br>
+          중개사무소 등록번호 [등록번호]
+        </p>
+      </div>
+      <div class="right">
+        영업시간 평일 09:00 – 18:00 / 토요일 10:00 – 15:00<br>
+        © 2026 MJ부동산. All rights reserved.<br>
+        <!-- 로그인 안 했을 때만 관리자 링크 표시 -->
+        <a th:href="@{/property/manager}" class="admin-link"
+           th:if="${session.loginManager == null}">🔒 관리자</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

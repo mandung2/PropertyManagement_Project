@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>매물 수정 | MJ부동산 관리자</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/form.css">
+</head>
+<body class="is-admin-page">
+
+  <header class="header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">MJ</span>
+        <span class="logo-text"><strong>MJ부동산</strong><small>관리자</small></span>
+      </a>
+      <nav class="nav">
+        <a href="list.html">매물 보기</a>
+        <a href="qna.html">문의하기</a>
+        <a href="write.html">매물 등록</a>
+        <a href="#" class="nav-logout" data-demo-logout>로그아웃</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- URL: GET /property/update/{id} (관리자만) — 기존 값이 채워진 상태로 열림 -->
+  <main class="container">
+    <div class="form-head">
+      <div>
+        <h1>매물 수정</h1>
+        <p>등록 2026.12.07 · 매물 번호 12</p>
+      </div>
+      <a href="list.html" class="back">매물 목록으로 돌아가기 <span class="btn btn-outline btn-sm">목록</span></a>
+    </div>
+
+    <!--
+      등록 화면과 같은 폼 + 기존 값 채우기 (Thymeleaf: th:value / th:text / th:selected)
+      POST /property/update/{id}
+    -->
+    <form action="/property/update/12" method="post" enctype="multipart/form-data" id="propertyForm">
+      <!-- 어떤 매물을 수정하는지 서버에 알려줌 -->
+      <input type="hidden" name="propertyId" value="12">
+      <div class="form-layout">
+
+        <div class="form-main">
+          <!-- ===== 기본 정보 ===== -->
+          <section class="panel">
+            <h2>기본 정보</h2>
+            <div class="field">
+              <label for="propertyTitle">제목<span class="req">*</span></label>
+              <input class="input" type="text" id="propertyTitle" name="propertyTitle"
+                     maxlength="60" required value="보증금 1,000/월 65 역세권 신축 투룸">
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="typeId">거래 유형<span class="req">*</span></label>
+                <!-- value = TRADE_TYPE.TYPE_ID / Thymeleaf: th:each 로 DB 목록 출력 -->
+                <select class="select" id="typeId" name="typeId" required>
+                  <option value="">선택하세요</option>
+                  <option value="1">매매</option>
+                  <option value="2">전세</option>
+                  <option value="3" selected>월세</option>
+                  <option value="4">단기임대</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="categoryId">매물 종류<span class="req">*</span></label>
+                <!-- value = CATEGORY.CATEGORY_ID -->
+                <select class="select" id="categoryId" name="categoryId" required>
+                  <option value="">선택하세요</option>
+                  <option value="1">아파트</option>
+                  <option value="2">오피스텔</option>
+                  <option value="3">주택</option>
+                  <option value="4">토지</option>
+                  <option value="5" selected>원룸</option>
+                  <option value="6">상가</option>
+                  <option value="7">사무실</option>
+                  <option value="8">공장/창고</option>
+                  <option value="9">기타</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="propertyAddress">주소</label>
+              <input class="input" type="text" id="propertyAddress" name="propertyAddress" maxlength="150"
+                     value="서울 마포구 망원동 123-4">
+              <span class="hint">고객에게 보여지는 주소입니다. 상세 호수까지는 적지 않아도 됩니다.</span>
+            </div>
+          </section>
+
+          <!-- ===== 상세 정보 ===== -->
+          <section class="panel">
+            <h2>상세 정보</h2>
+            <div class="row-4">
+              <div class="field">
+                <label for="propertySupplyArea">공급면적</label>
+                <!-- step="0.01" → 소수점 둘째 자리까지 입력 -->
+                <div class="unit-input">
+                  <input class="input" type="number" id="propertySupplyArea" name="propertySupplyArea" step="0.01" min="0" value="42.15">
+                  <em>㎡</em>
+                </div>
+              </div>
+              <div class="field">
+                <label for="propertyExclusiveArea">전용면적</label>
+                <div class="unit-input">
+                  <input class="input" type="number" id="propertyExclusiveArea" name="propertyExclusiveArea" step="0.01" min="0" value="33.06">
+                  <em>㎡</em>
+                </div>
+              </div>
+              <div class="field">
+                <label for="propertyDirection">방향</label>
+                <select class="select" id="propertyDirection" name="propertyDirection">
+                  <option value="">선택 안 함</option>
+                  <option>동향</option><option>서향</option><option selected>남향</option><option>북향</option>
+                  <option>남동향</option><option>남서향</option><option>북동향</option><option>북서향</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="propertyYearBuilt">사용승인 연도</label>
+                <!-- NUMBER(4) → 4자리 연도만 -->
+                <input class="input" type="number" id="propertyYearBuilt" name="propertyYearBuilt" min="1900" max="2100" value="2023">
+              </div>
+            </div>
+          </section>
+
+          <!-- ===== 상세 설명 ===== -->
+          <section class="panel">
+            <h2>상세 설명</h2>
+            <div class="field">
+              <!-- VARCHAR2(4000) 이지만 한글은 글자당 3byte → 1,300자 정도로 제한 -->
+              <textarea class="textarea" id="propertyContent" name="propertyContent" rows="12" maxlength="1300"
+                        placeholder="매매가(월세/전세가) : &#10;방 개수 : &#10;욕실 개수 : &#10;해당 층수 / 총 층수 : &#10;입주 가능일 : &#10;주차 : &#10;기타 : ">매매가(월세/전세가) : 보증금 1,000만원 / 월 65만원 (관리비 7만원)
+방 개수 : 2개
+욕실 개수 : 1개
+해당 층수 / 총 층수 : 3층 / 5층
+입주 가능일 : 즉시 입주
+주차 : 1대 가능
+기타 : 2023년 신축, 풀옵션(에어컨·세탁기·냉장고), 망원역 도보 5분</textarea>
+              <span class="hint"><span id="contentCount">0</span> / 1,300자 · 입력한 줄바꿈이 상세 화면에 그대로 보여집니다.</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- ===== 오른쪽: 사진 + 버튼 ===== -->
+        <aside class="form-side">
+          <section class="panel">
+            <h2>사진 첨부 <small style="font-weight:400;color:var(--text-sub);font-size:12px">(첫 사진 = 대표 사진)</small></h2>
+            <p class="hint" style="font-size:12px;color:var(--text-sub);margin:-8px 0 12px">기존 사진을 클릭하면 삭제 예정으로 표시돼요.</p>
+            <div class="photo-grid" id="photoGrid">
+              <!-- 기존 사진: th:each="photo : ${photoList}" / data-photo-id = PHOTO_ID -->
+              <div class="photo-item existing" data-photo-id="31"><div class="no-photo">사진 1</div></div>
+              <div class="photo-item existing" data-photo-id="32"><div class="no-photo">사진 2</div></div>
+              <div class="photo-item existing" data-photo-id="33"><div class="no-photo">사진 3</div></div>
+              <!-- 새로 추가한 사진 미리보기는 JS 로 여기 추가됨 -->
+              <label class="photo-add">
+                <b>+</b>추가
+                <input type="file" id="propertyPhoto" name="propertyPhoto" accept="image/*" multiple>
+              </label>
+            </div>
+          </section>
+
+          <div class="side-buttons">
+            <button type="submit" class="btn btn-primary">저장하기</button>
+            <!-- 취소 → 해당 매물 상세로 -->
+            <a href="detail.html?id=12" class="btn btn-outline">취소</a>
+          </div>
+          <p class="side-note">저장하면 해당 매물 상세 화면으로 이동합니다.</p>
+        </aside>
+
+      </div>
+    </form>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script src="js/property-form.js"></script>
+</body>
+</html>

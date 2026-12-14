@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper 
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+<mapper namespace="com.example.property.mapper.PropertyMapper">
+<!-- 매물 목록-->
+ <select id="selectList"  
+          resultType="com.example.property.dto.PropertyDTO">
+    SELECT P.*, T.TYPE_NAME, C.CATEGORY_NAME
+    FROM PROPERTY P   
+    LEFT JOIN TRADE_TYPE T ON P.TYPE_ID = T.TYPE_ID
+	LEFT JOIN CATEGORY C   ON P.CATEGORY_ID = C.CATEGORY_ID 
+    <where>
+    <!--keyword 빈 문자열 아닐때만 where 추가-->
+    	<if test="keyword !=null and keyword !=''">
+    		(p.PROPERTY_TITLE LIKE '%'||#{keyword}||'%')
+    	</if>
+    </where>
+    ORDER BY P.PROPERTY_DATE DESC
+    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+  </select>
+  
+  <!--매물 상세 -->
+  <select id="selectDetail"
+  			resultType="com.example.property.dto.PropertyDTO">
+	SELECT p.* , T.TYPE_NAME, C.CATEGORY_NAME
+	FROM PROPERTY p 
+	LEFT JOIN TRADE_TYPE T ON P.TYPE_ID = T.TYPE_ID
+	LEFT JOIN CATEGORY C   ON P.CATEGORY_ID = C.CATEGORY_ID
+	WHERE p.PROPERTY_ID = #{propertyId}
+  
+  </select>
+
+	<!-- 매물 등록 -->
+ 
+	<insert id="insertProperty">
+	 <!-- INSERT 하기 전에 새 번호를 먼저 뽑아서 propertyDTO.propertyId 에 넣어 둠 -->
+  	<selectKey keyProperty="propertyId" resultType="int" order="BEFORE">
+   	 SELECT SEQ_PROPERTY.NEXTVAL FROM DUAL
+  	</selectKey>
+  		INSERT INTO PROPERTY (PROPERTY_ID, PROPERTY_TITLE, PROPERTY_ADDRESS, PROPERTY_SUPPLYAREA, PROPERTY_EXCLUSIVEAREA,
+                        PROPERTY_DIRECTION, PROPERTY_YEARBUILT, PROPERTY_CONTENT, TYPE_ID, CATEGORY_ID)
+  		VALUES (SEQ_PROPERTY.NEXTVAL, #{propertyTitle}, #{propertyAddress}, #{propertySupplyArea}, #{propertyExclusiveArea},
+          #{propertyDirection}, #{propertyYearBuilt}, #{propertyContent}, #{typeId}, #{categoryId})
+	</insert>
+  	
+  	<!--=======================사진 =======================사진 =========================사진 =========================사진 ======================사진-->
+  	<!--사진 저장-->
+	<insert id="insertPhoto">
+  	INSERT INTO PROPERTY_PHOTO (PHOTO_ID, PHOTO_NAME, PHOTO_NUM, PROPERTY_ID)
+  	VALUES (SEQ_PHOTO.NEXTVAL, #{photoName}, #{photoNum}, #{propertyId})
+	</insert>
+	
+	<!-- 매물의 사진 목록 (순서대로) -->
+	<select id="selectPhotoList" resultType="com.example.property.dto.PropertyPhotoDTO">
+ 	 SELECT *
+  	 FROM PROPERTY_PHOTO
+ 	 WHERE PROPERTY_ID = #{propertyId}
+ 	 ORDER BY PHOTO_NUM
+	</select>
+	
+	 <!-- 사진 1장 조회 (삭제할 때 폴더에서 지울 파일 이름 확인용) -->
+  	<select id="selectPhoto" resultType="com.example.property.dto.PropertyPhotoDTO">
+    SELECT *
+    FROM PROPERTY_PHOTO
+    WHERE PHOTO_ID = #{photoId}
+ 	 </select>
+	
+	<!-- 매물의 사진 개수 -->
+	<select id="countByPhotoId" resultType="int">
+  	SELECT COUNT(*)
+ 	 FROM PROPERTY_PHOTO
+ 	 WHERE PROPERTY_ID = #{propertyId}
+	</select>
+
+	  <!-- 사진 1장 삭제 -->
+  	<delete id="deletePhoto">
+    DELETE FROM PROPERTY_PHOTO
+    WHERE PHOTO_ID = #{photoId}
+ 	 </delete>
+ 	 
+ 	   <!-- 매물의 사진 전부 삭제 -->
+  	<delete id="deletePhotoByProperty">
+    DELETE FROM PROPERTY_PHOTO
+    WHERE PROPERTY_ID = #{propertyId}
+  	</delete>
+  	
+  	  <!-- 매물의 가장 큰 사진 순서  -->
+  	<select id="selectMaxPhotoNum" resultType="int">
+    SELECT NVL(MAX(PHOTO_NUM), 0)
+    FROM PROPERTY_PHOTO
+    WHERE PROPERTY_ID = #{propertyId}
+ 	 </select>
+</mapper>

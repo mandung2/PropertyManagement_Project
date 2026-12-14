@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>매물 보기 | MJ부동산</title>
+  <link rel="stylesheet" th:href="@{/css/common.css}">
+  <link rel="stylesheet" th:href="@{/css/property.css}">
+</head>
+<body>
+
+  <header th:replace="~{fragments/layout :: header('list')}">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">MJ</span>
+        <span class="logo-text"><strong>MJ부동산</strong><small>공인중개사사무소</small></span>
+      </a>
+      <nav class="nav">
+        <a href="list.html" class="active">매물 보기</a>
+        <a href="qna.html">문의하기</a>
+        <a href="write.html" class="admin-only">매물 등록</a>
+        <a href="#" class="admin-only nav-logout" data-demo-logout>로그아웃</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <h1>매물 보기</h1>
+      <p>직접 확인한 매물만 소개합니다. 거래 유형과 매물 종류로 골라보세요.</p>
+    </div>
+
+    <!--
+      검색 + 필터를 하나의 form 으로 묶음 → GET /property/list?keyword=..&type=..&category=..&page=1
+      (설계서: input name="keyword" / name="type" / name="category")
+      필터는 select 대신 와이어프레임처럼 "칩" 모양 라디오 버튼으로 구현 (name/value 는 동일하게 전송됨)
+      값 유지: Thymeleaf 에서 th:value="${param.keyword}", th:checked="${param.type == '1'}" 처럼 사용
+    -->
+    <form id="searchForm" th:action="@{/property/list}" method="get"> 
+		
+      <div class="search-box">
+        <input class="input" type="text" name="keyword" th:value="${keyword}" placeholder="동네, 단지명, 키워드로 검색">
+        <button type="submit" class="btn btn-primary">검색</button>
+      </div>
+
+      <div class="filter-row">
+        <strong>거래 유형</strong>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="type" value="" checked><span>전체</span></label>
+          <label class="chip"><input type="radio" name="type" value="1"><span>매매</span></label>
+          <label class="chip"><input type="radio" name="type" value="2"><span>전세</span></label>
+          <label class="chip"><input type="radio" name="type" value="3"><span>월세</span></label>
+          <label class="chip"><input type="radio" name="type" value="4"><span>단기임대</span></label>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <strong>매물 종류</strong>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="category" value="" checked><span>전체</span></label>
+          <label class="chip"><input type="radio" name="category" value="1"><span>아파트</span></label>
+          <label class="chip"><input type="radio" name="category" value="2"><span>오피스텔</span></label>
+          <label class="chip"><input type="radio" name="category" value="3"><span>주택</span></label>
+          <label class="chip"><input type="radio" name="category" value="4"><span>토지</span></label>
+          <label class="chip"><input type="radio" name="category" value="5"><span>원룸</span></label>
+          <label class="chip"><input type="radio" name="category" value="6"><span>상가</span></label>
+          <label class="chip"><input type="radio" name="category" value="7"><span>사무실</span></label>
+          <label class="chip"><input type="radio" name="category" value="8"><span>공장/창고</span></label>
+          <label class="chip"><input type="radio" name="category" value="9"><span>기타</span></label>
+        </div>
+      </div>
+    </form>
+
+    <div class="list-toolbar">
+      <p class="total">총 <b>27</b>건</p>
+      <!-- 관리자만 보이는 등록 버튼 -->
+	  <a th:href="@{/property/write}" class="btn btn-primary btn-sm"
+	  th:if="${session.loginManager != null}">+ 매물 등록</a>   
+    </div>
+
+    <!-- 한 페이지 9개. Thymeleaf: th:each="p : ${list}" / 결과 없으면 .empty 표시 -->
+	<div class="card-grid">
+	  <!-- 매물 1건 = 카드 1개. propertyList 개수만큼 반복 -->
+	  <a th:each="p : ${propertyList}"
+	     th:href="@{/property/list/{id}(id=${p.propertyId})}"
+	     class="property-card">
+	    <div class="thumb">
+	      <div class="no-photo">사진 준비중</div>
+	      <span class="badge badge-dark" th:text="${p.typeName}">거래유형</span>
+	    </div>
+	    <div class="body">
+	      <p class="title" th:text="${p.propertyTitle}">제목</p>
+	      <p class="addr" th:text="${p.propertyAddress}">주소</p>
+	      <p class="meta" th:text="|${p.categoryName} · 전용 ${p.propertyExclusiveArea}㎡ · ${p.propertyDirection}|">정보</p>
+	    </div>
+	  </a>
+	</div>
+
+	<!-- 매물이 하나도 없을 때 -->
+	<div class="empty" th:if="${#lists.isEmpty(propertyList)}">조건에 맞는 매물이 없습니다.</div>
+
+    <!-- <div class="empty">조건에 맞는 매물이 없습니다.</div> -->
+
+    <!-- 페이징: 이전 / 번호 / 다음 (현재 페이지 강조). 검색 조건도 같이 넘겨야 함 -->
+    <nav class="pagination" aria-label="페이지">
+      <span class="disabled">‹</span>
+      <span class="current">1</span>
+      <a href="list.html?page=2">2</a>
+      <a href="list.html?page=3">3</a>
+      <a href="list.html?page=2">›</a>
+    </nav>
+    <p class="page-info">한 페이지에 매물 9개씩 표시됩니다.</p>
+  </main>
+
+	<footer th:replace="~{fragments/layout :: footer}">
+    <div class="container">
+      <div>
+        <div class="logo">
+          <span class="logo-mark">MJ</span>
+          <span class="logo-text"><strong>MJ부동산</strong></span>
+        </div>
+        <p class="info">
+          상호 MJ부동산 공인중개사사무소 | 대표 [대표 공인중개사]<br>
+          주소 [사무소 주소] | 연락처 [전화번호]<br>
+          중개사무소 등록번호 [등록번호]
+        </p>
+      </div>
+      <div class="right">
+        영업시간 평일 09:00 – 18:00 / 토요일 10:00 – 15:00<br>
+        © 2026 MJ부동산. All rights reserved.<br>
+		<a th:href="@{/property/manager}" class="admin-link"
+		th:if="${session.loginManager == null}">🔒 관리자</a>
+      </div>
+    </div>
+  </footer>
+
+ <script th:src="@{/js/property-list.js}"></script>
+</body>
+</html>

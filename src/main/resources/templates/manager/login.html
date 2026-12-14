@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 로그인 | MJ부동산</title>
+  <link rel="stylesheet" th:href="@{/css/common.css}">
+  <link rel="stylesheet" th:href="@{/css/form.css}">
+</head>
+<body class="login-page">
+
+  <!--
+    URL: GET /property/manager  → 이 화면
+         POST /property/manager → 아이디/비밀번호 확인
+           성공: 세션에 관리자 저장 → redirect:/property/list
+           실패: redirect:/property/manager?error=fail
+    네비게이션에는 링크가 없고, 푸터의 "🔒 관리자" 링크나 주소 직접 입력으로만 들어옴
+  -->
+  <main class="login-wrap">
+    <form class="login-card" action="/property/manager" method="post" id="loginForm">
+      <div class="logo">
+        <span class="logo-mark">MJ</span>
+        <div>
+          <h1>MJ부동산 관리자</h1>
+          <p class="sub">관리자 계정으로 로그인하세요</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="loginId">아이디</label>
+        <!-- name="loginId" → @RequestParam("loginId") -->
+        <input class="input" type="text" id="loginId" name="loginId" required autocomplete="username" autofocus>
+      </div>
+      <div class="field">
+        <label for="pwd">비밀번호</label>
+        <!-- name="pwd" → @RequestParam("pwd") -->
+        <input class="input" type="password" id="pwd" name="pwd" required autocomplete="current-password">
+      </div>
+
+      <!-- 로그인 실패 시에만 표시. Thymeleaf: th:if="${param.error != null and param.error[0] == 'fail'}" -->
+     <p class="login-error" th:if="${error != null}" th:text="${error}">오류</p>
+
+      <button type="submit" class="btn btn-primary btn-block">로그인</button>
+      <a th:href="@{/index.html}" class="login-back">← 사이트로 돌아가기</a>
+    </form>
+  </main>
+
+  
+</body>
+</html>

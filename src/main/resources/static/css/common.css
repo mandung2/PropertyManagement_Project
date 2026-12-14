@@ -1,0 +1,209 @@
+/* =========================================================
+   MJ부동산 - 공통 스타일 (모든 화면에서 사용)
+   - 색상/여백은 :root 변수로 관리 → 한 곳만 바꾸면 전체 반영
+   ========================================================= */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+
+:root {
+  --navy: #1e2535;          /* 히어로, 진한 버튼 */
+  --navy-2: #2c3447;
+  --accent: #b08a5a;        /* 포인트 색 (골드 브라운) */
+  --accent-dark: #93713f;
+  --accent-soft: #f3ebdf;   /* 아이콘 배경, 뱃지 */
+  --bg: #f8f6f2;            /* 페이지 배경 */
+  --surface: #ffffff;       /* 카드 배경 */
+  --line: #e6e1d8;          /* 테두리 */
+  --text: #222831;
+  --text-sub: #6b7280;
+  --danger: #c2410c;
+  --radius: 14px;
+  --shadow: 0 6px 20px rgba(30, 37, 53, 0.06);
+  --container: 1080px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Pretendard", -apple-system, "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  display: flex; flex-direction: column; min-height: 100vh;
+}
+main { flex: 1; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; } /* display 값이 있어도 hidden 속성이 이기도록 */
+
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 20px; }
+
+/* ---------- 헤더 / 네비게이션 ---------- */
+.header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(248, 246, 242, 0.95);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.header .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--navy); color: var(--accent-soft);
+  display: grid; place-items: center; font-weight: 800; font-size: 14px; letter-spacing: -0.5px;
+}
+.logo-text strong { display: block; font-size: 17px; line-height: 1.2; }
+.logo-text small { display: block; font-size: 11px; color: var(--accent-dark); }
+
+.nav { display: flex; align-items: center; gap: 28px; font-size: 15px; font-weight: 500; }
+.nav a { position: relative; padding: 4px 0; color: #374151; }
+.nav a:hover { color: var(--text); }
+.nav a.active { color: var(--text); font-weight: 700; }
+.nav a.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -4px;
+  height: 2px; background: var(--accent);
+}
+.nav .nav-logout { font-size: 13px; color: var(--text-sub); }
+
+/* ---------- 관리자 전용 요소 ----------
+   정적 화면에서는 body에 .is-admin 클래스가 있을 때만 보임 (common.js 참고)
+   → Thymeleaf 전환 시: th:if="${session.loginManager != null}" 로 대체 */
+.admin-only { display: none !important; }
+body.is-admin .admin-only { display: revert !important; }
+body.is-admin .guest-only { display: none !important; }
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 42px; padding: 0 18px; border-radius: 10px;
+  border: 1px solid transparent; font-size: 14px; font-weight: 600;
+  transition: background .15s, border-color .15s, color .15s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:hover { background: var(--navy-2); }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: var(--accent-dark); }
+.btn-outline { background: var(--surface); border-color: var(--line); color: var(--text); }
+.btn-outline:hover { border-color: #cfc7b9; }
+.btn-danger { background: var(--surface); border-color: #f1c9b6; color: var(--danger); }
+.btn-danger:hover { background: #fff5f0; }
+.btn-sm { height: 32px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+.btn-block { width: 100%; }
+
+/* ---------- 칩(필터 버튼) ----------
+   라디오 input 을 숨기고 label 을 버튼처럼 보이게 함
+   → 폼 전송 시 name/value 가 그대로 넘어가고, 선택 상태도 유지하기 쉬움 */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip input { position: absolute; opacity: 0; pointer-events: none; }
+.chip span, a.chip {
+  display: inline-block; padding: 6px 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface);
+  font-size: 13px; font-weight: 500; cursor: pointer; transition: .15s;
+}
+.chip span:hover, a.chip:hover { border-color: var(--accent); }
+.chip input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- 뱃지 ---------- */
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 6px;
+  font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent-dark);
+}
+.badge-dark { background: var(--navy); color: #fff; }
+.badge-line { background: transparent; border: 1px solid var(--line); color: var(--text-sub); }
+
+/* ---------- 매물 카드 (메인 / 매물 보기에서 공통 사용) ---------- */
+.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.property-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; transition: transform .2s, box-shadow .2s;
+}
+.property-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.property-card .thumb { position: relative; aspect-ratio: 4 / 3; background: #e9e4da; overflow: hidden; }
+.property-card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.property-card .thumb .badge { position: absolute; top: 12px; left: 12px; }
+.property-card .body { padding: 16px 18px 18px; }
+.property-card .title {
+  font-size: 17px; font-weight: 700; line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; /* 제목이 길면 … 처리 */
+}
+.property-card .addr { margin-top: 4px; font-size: 14px; color: #374151; }
+.property-card .meta { margin-top: 8px; font-size: 13px; color: var(--text-sub); }
+
+/* 사진이 없을 때 보여줄 자리표시 */
+.no-photo {
+  width: 100%; height: 100%; display: grid; place-items: center;
+  background: linear-gradient(135deg, #ece6db, #ddd4c4); color: #a2957f; font-size: 13px;
+}
+
+/* ---------- 페이지 제목 영역 ---------- */
+.page-head { padding: 44px 0 24px; }
+.page-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+.page-head p { margin-top: 4px; color: var(--text-sub); }
+
+/* ---------- 페이징 ---------- */
+.pagination { display: flex; justify-content: center; gap: 6px; margin: 40px 0 8px; }
+.pagination a, .pagination span {
+  min-width: 36px; height: 36px; padding: 0 6px; display: grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 14px;
+}
+.pagination a:hover { border-color: var(--accent); }
+.pagination .current { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+.pagination .disabled { color: #c5c0b6; }
+
+.page-info { text-align: center; font-size: 12px; color: var(--text-sub); }
+
+/* ---------- 폼 공통 ---------- */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; font-weight: 600; color: #374151; }
+.field label .req { color: var(--danger); margin-left: 2px; }
+.field .hint { font-size: 12px; color: var(--text-sub); }
+.input, .select, .textarea {
+  width: 100%; height: 44px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 10px; background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+.textarea { height: auto; min-height: 180px; padding: 12px 14px; resize: vertical; line-height: 1.7; }
+.input:focus, .select:focus, .textarea:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(176, 138, 90, .15);
+}
+.input::placeholder, .textarea::placeholder { color: #b4ada1; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--navy); }
+
+.panel {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px;
+}
+.panel h2 { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+
+/* ---------- 푸터 ---------- */
+.footer { margin-top: 80px; background: var(--navy); color: #aeb4c2; font-size: 13px; }
+.footer .container { display: flex; justify-content: space-between; gap: 24px; padding-top: 36px; padding-bottom: 36px; }
+.footer .logo-text strong { color: #fff; }
+.footer .logo-mark { background: var(--accent); color: #fff; }
+.footer .info { margin-top: 14px; line-height: 1.9; }
+.footer .right { text-align: right; line-height: 1.9; }
+.footer .admin-link { display: inline-block; margin-top: 6px; color: #7d8496; font-size: 12px; }
+.footer .admin-link:hover { color: #fff; }
+
+/* ---------- 데모용: 관리자 모드 토글 (Spring 연결 후 삭제) ---------- */
+.demo-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 100;
+  padding: 8px 12px; border-radius: 999px; border: 0;
+  background: #111827; color: #fff; font-size: 12px; opacity: .85;
+}
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 900px) {
+  .card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .card-grid { grid-template-columns: 1fr; }
+  .nav { gap: 16px; font-size: 14px; }
+  .logo-text small { display: none; }
+  .footer .container { flex-direction: column; }
+  .footer .right { text-align: left; }
+}

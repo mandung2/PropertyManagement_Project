@@ -1,0 +1,77 @@
+/* 메인 화면 전용 */
+
+/* ---------- 히어로 ---------- */
+.hero {
+  background:
+    radial-gradient(800px 400px at 85% 20%, rgba(176, 138, 90, .18), transparent 60%),
+    linear-gradient(120deg, #1a2030, #2a3246);
+  color: #fff;
+}
+.hero .container {
+  display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: 40px;
+  padding-top: 90px; padding-bottom: 90px;
+}
+.hero-badge {
+  display: inline-block; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .3); font-size: 12px; color: #e9dcc7;
+}
+.hero h1 { margin-top: 18px; font-size: 44px; line-height: 1.25; font-weight: 800; letter-spacing: -1px; }
+.hero p { margin-top: 14px; color: #c7ccd8; }
+
+.hero-search {
+  display: flex; align-items: center; gap: 8px; margin-top: 30px; max-width: 500px;
+  background: #fff; border-radius: 12px; padding: 6px 6px 6px 16px;
+}
+.hero-search input { flex: 1; border: 0; outline: none; height: 40px; color: var(--text); }
+.hero-quick { display: flex; gap: 8px; margin-top: 14px; }
+.hero-quick a {
+  padding: 6px 14px; border-radius: 999px; font-size: 13px;
+  background: rgba(255, 255, 255, .1); color: #fff;
+}
+.hero-quick a:hover { background: rgba(255, 255, 255, .2); }
+
+.hero-visual {
+  justify-self: center; width: 260px; aspect-ratio: 1; border-radius: 36px;
+  background: #fbf8f3; color: var(--navy);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+}
+.hero-visual .logo-mark { width: 76px; height: 76px; border-radius: 22px; font-size: 26px; }
+.hero-visual strong { font-size: 30px; font-weight: 800; }
+
+/* ---------- 매물 종류 바로가기 ---------- */
+.category-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; margin-top: 40px; }
+.category-item {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 20px 6px; border-radius: var(--radius);
+  background: var(--surface); border: 1px solid var(--line);
+  font-size: 14px; font-weight: 600; transition: .2s;
+}
+.category-item:hover { border-color: var(--accent); transform: translateY(-2px); }
+.category-item .icon {
+  width: 48px; height: 48px; border-radius: 12px; background: var(--accent-soft);
+  display: grid; place-items: center; font-size: 22px;
+}
+
+/* ---------- 섹션 ---------- */
+.section { margin-top: 64px; }
+.section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
+.section-head small { font-size: 13px; color: var(--accent-dark); font-weight: 600; }
+.section-head h2 { font-size: 24px; font-weight: 800; }
+.section-head a { font-size: 14px; color: var(--text-sub); }
+.section-head a:hover { color: var(--text); }
+
+/* ---------- 강점 3가지 ---------- */
+.promise-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.promise { padding: 26px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.promise .num { font-size: 22px; font-weight: 800; color: var(--accent); }
+.promise h3 { margin-top: 6px; font-size: 17px; }
+.promise p { margin-top: 6px; font-size: 14px; color: var(--text-sub); }
+
+@media (max-width: 900px) {
+  .hero .container { grid-template-columns: 1fr; padding-top: 60px; padding-bottom: 60px; }
+  .hero-visual { display: none; }
+  .hero h1 { font-size: 34px; }
+  .category-grid { grid-template-columns: repeat(4, 1fr); }
+  .promise-grid { grid-template-columns: 1fr; }
+}
