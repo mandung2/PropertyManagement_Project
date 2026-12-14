@@ -25,6 +25,7 @@
       사진 파일을 보내므로 enctype="multipart/form-data" 필수
       POST /property/write → PropertyDTO 로 받음 (name 속성 = DTO 필드명)
     -->
+	<p class="login-error" th:if="${error != null}" th:text="${error}">오류</p>
     <form th:action="@{/property/write}" method="post" enctype="multipart/form-data" id="propertyForm">
       <div class="form-layout">
 
