@@ -28,8 +28,13 @@ public class PropertyService {
 	// ==================== 매물 ====================
 
 	// 목록 조회
-	public List<PropertyDTO> getPropertyList(String keyword, int offset, int size) {
-		return propertyMapper.selectList(keyword, offset, size);
+	public List<PropertyDTO> getPropertyList(String keyword,Integer type, Integer category, int offset, int size) {
+		return propertyMapper.selectList(keyword, type, category, offset, size);
+	}
+	
+	// 전체 개수
+	public int getTotal(String keyword, Integer type, Integer category) {
+	    return propertyMapper.selectTotal(keyword, type, category);
 	}
 
 	// 상세 조회
@@ -51,6 +56,60 @@ public class PropertyService {
 
 		// 3) 그 번호로 사진 저장 (순서는 1번부터)
 		saveImages(propertyDTO.getPropertyId(), uploadFiles, 1);
+	}
+	
+//	매물 수정 
+	@Transactional
+	public void updateProperty(PropertyDTO propertyDTO, List<MultipartFile> files, List<Integer> deletePhotoIds) {
+	
+		int propertyId = propertyDTO.getPropertyId();
+		if (deletePhotoIds == null) {
+			deletePhotoIds = new ArrayList<>(); //아무것도 체크하지 않으면 null
+		}
+		
+		//글 내용 수정 
+		propertyMapper.updateProperty(propertyDTO);
+		
+		// 선택 이미지 DB행 삭제 
+		List<String>deleteFileNames = new ArrayList<>();
+		for(int photoId : deletePhotoIds) {
+			PropertyPhotoDTO photo = propertyMapper.selectPhoto(photoId);
+			//다른 글의 이미지 번호가 넘어오는 거 방지 
+			if(photo != null && photo.getPropertyId()==propertyId) {
+				propertyMapper.deletePhoto(photoId);
+				deleteFileNames.add(photo.getPhotoName());
+			}
+		}
+		
+		// 사진 장 수 오버 방지 
+		List<MultipartFile> uploadFiles =removeEmptyFiles(files);
+		int remainCount = propertyMapper.countByPhotoId(propertyId) - deletePhotoIds.size();
+		checkImages(uploadFiles, remainCount);
+		
+		// 새 이미지 순서 (마지막 순서 +1)
+		int startNum = propertyMapper.selectMaxPhotoNum(propertyId)+1;
+		saveImages(propertyId, uploadFiles, startNum);
+		
+		// 실제 파일 지우기 
+		for (String savedName : deleteFileNames) {
+			fileStore.deleteFile(savedName);
+		}
+}
+	
+//	매물 삭제 
+	@Transactional
+	public void deleteProperty(int propertyId) {
+		//지우기 전에 이미지 목록 받아두기 
+		List<PropertyPhotoDTO> photoList = propertyMapper.selectPhotoList(propertyId);
+		
+		//매물 삭제 
+		propertyMapper.deletePhotoByProperty(propertyId);	
+		propertyMapper.deleteProperty(propertyId);
+		
+		//폴더안 파일 지우기 
+		for (PropertyPhotoDTO photo:photoList) {
+			fileStore.deleteFile(photo.getPhotoName());
+		}
 	}
 
 	// ==================== 사진 ====================

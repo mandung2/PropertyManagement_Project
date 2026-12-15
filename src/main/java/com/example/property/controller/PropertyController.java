@@ -25,22 +25,42 @@ public class PropertyController {
 	@Autowired
 	private PropertyService propertyService;
 
-	// 매물 목록 GET /property/list?keyword=검색어&page=1
+	// 매물 목록 GET /property/list?keyword=검색어&type=3&category=5&page=1
 	@GetMapping("/list")
 	public String list(Model model,
-			@RequestParam(name = "keyword", defaultValue = "") String keyword,
-			@RequestParam(name = "page", defaultValue = "1") int page) {
+	                   @RequestParam(name = "keyword", defaultValue = "") String keyword,
+	                   @RequestParam(name = "type", required = false) Integer type,
+	                   @RequestParam(name = "category", required = false) Integer category,
+	                   @RequestParam(name = "page", defaultValue = "1") int page) {
 
-		int size = 9;                     
-		int offset = (page - 1) * size;  
+	    int size = 9;                                   
+	    int total = propertyService.getTotal(keyword, type, category);
+	    int totalPage = Math.max(1, (int) Math.ceil((double) total / size));   
 
-		// 매물 목록 가져오기
-		List<PropertyDTO> propertyList = propertyService.getPropertyList(keyword, offset, size);
+	    // 이상한 페이지 번호가 오면 범위 안으로
+	    if (page < 1) page = 1;
+	    if (page > totalPage) page = totalPage;
 
-		model.addAttribute("propertyList", propertyList);
-		model.addAttribute("keyword", keyword);   
+	    int offset = (page - 1) * size;
+	    List<PropertyDTO> propertyList = propertyService.getPropertyList(keyword, type, category, offset, size);
 
-		return "property/list";
+	    // 아래 페이지 번호는 5개씩 묶어서 표시 (1~5, 6~10 …)
+	    int blockSize = 5;
+	    int startPage = ((page - 1) / blockSize) * blockSize + 1;
+	    int endPage = Math.min(startPage + blockSize - 1, totalPage);
+
+	    model.addAttribute("propertyList", propertyList);
+	    model.addAttribute("total", total);
+	    model.addAttribute("page", page);
+	    model.addAttribute("totalPage", totalPage);
+	    model.addAttribute("startPage", startPage);
+	    model.addAttribute("endPage", endPage);
+	    
+	    model.addAttribute("keyword", keyword);
+	    model.addAttribute("type", type);
+	    model.addAttribute("category", category);
+
+	    return "property/list";
 	}
 
 	// 매물 상세 GET /property/list/{propertyId}
@@ -95,5 +115,56 @@ public class PropertyController {
 
 		// 등록 후 방금 만든 매물의 상세 화면으로 (selectKey 로 새 번호가 DTO 에 들어 있음)
 		return "redirect:/property/list/" + propertyDTO.getPropertyId();
+	}
+	
+	
+//	수정폼 GET /property/update/{propertyId}
+	@GetMapping("/update/{propertyId}")
+	public String updateForm(@PathVariable("propertyId")int propertyId, Model model, HttpSession session) {
+		// 로그인하지 않았으면 로그인 화면으로 (화면 버튼 숨김과 별개로 서버에서 한 번 더 차단)
+			if (session.getAttribute("loginManager") == null) {
+					return "redirect:/property/manager";
+				}
+				
+			 PropertyDTO property = propertyService.getPropertyById(propertyId);
+			 if (property == null) {
+				    return "redirect:/property/list";
+				    }
+		
+		model.addAttribute("photoList", propertyService.getPhotoList(propertyId));
+		model.addAttribute("property", property);
+		
+		return "property/update";
+	}
+	
+	// 수정 POST /property/update/{propertyId}
+	@PostMapping("/update/{propertyId}")
+	public String update(@PathVariable("propertyId") int propertyId,
+	                     PropertyDTO propertyDTO,
+	                     @RequestParam(name = "deletePhotoIds", required = false) List<Integer> deletePhotoIds,
+	                     @RequestParam(name = "propertyPhoto", required = false) List<MultipartFile> files,
+	                     HttpSession session,
+	                     RedirectAttributes redirectAttributes) {        
+
+			if (session.getAttribute("loginManager") == null) {
+				return "redirect:/property/manager";
+			}
+
+			propertyDTO.setPropertyId(propertyId);
+			try {
+				propertyService.updateProperty(propertyDTO, files, deletePhotoIds);
+			} catch (IllegalArgumentException e) {
+				redirectAttributes.addFlashAttribute("error", e.getMessage());
+				return "redirect:/property/update/" + propertyId;
+			}
+			return "redirect:/property/list/" + propertyId;
+	}
+	
+	
+//	삭제 POST /property/delete/{propertyId}
+	@PostMapping("/delete/{propertyId}")
+	public String delete(@PathVariable("propertyId") int propertyId) {
+		propertyService.deleteProperty(propertyId);
+		return "redirect:/property/list";
 	}
 }

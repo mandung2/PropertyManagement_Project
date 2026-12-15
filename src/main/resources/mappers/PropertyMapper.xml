@@ -4,46 +4,94 @@
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
   
 <mapper namespace="com.example.property.mapper.PropertyMapper">
-<!-- 매물 목록-->
- <select id="selectList"  
-          resultType="com.example.property.dto.PropertyDTO">
-    SELECT P.*, T.TYPE_NAME, C.CATEGORY_NAME
-    FROM PROPERTY P   
-    LEFT JOIN TRADE_TYPE T ON P.TYPE_ID = T.TYPE_ID
-	LEFT JOIN CATEGORY C   ON P.CATEGORY_ID = C.CATEGORY_ID 
-    <where>
-    <!--keyword 빈 문자열 아닐때만 where 추가-->
-    	<if test="keyword !=null and keyword !=''">
-    		(p.PROPERTY_TITLE LIKE '%'||#{keyword}||'%')
+
+<!-- 매물 목록 (검색 + 필터 + 페이징) -->
+	<select id="selectList" resultType="com.example.property.dto.PropertyDTO">
+ 		 SELECT P.*, T.TYPE_NAME, C.CATEGORY_NAME,
+        	 (SELECT PH.PHOTO_NAME FROM PROPERTY_PHOTO PH
+         	  WHERE PH.PROPERTY_ID = P.PROPERTY_ID
+        	   ORDER BY PH.PHOTO_NUM FETCH FIRST 1 ROWS ONLY) AS MAIN_PHOTO
+  		FROM PROPERTY P
+ 		 LEFT JOIN TRADE_TYPE T ON P.TYPE_ID = T.TYPE_ID
+ 		 LEFT JOIN CATEGORY C   ON P.CATEGORY_ID = C.CATEGORY_ID
+ 	 <where>
+    	<if test="keyword != null and keyword != ''">
+    	  (P.PROPERTY_TITLE LIKE '%' || #{keyword} || '%'
+     	  OR P.PROPERTY_ADDRESS LIKE '%' || #{keyword} || '%')
+   		 </if>
+    	<if test="type != null">
+    	  AND P.TYPE_ID = #{type}
     	</if>
-    </where>
-    ORDER BY P.PROPERTY_DATE DESC
-    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
-  </select>
+   		 <if test="category != null">
+     	 AND P.CATEGORY_ID = #{category}
+   		 </if>
+  	</where>
+  		ORDER BY P.PROPERTY_DATE DESC
+ 		 OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+	</select>
+
+<!-- 매물 전체 개수 (위 목록과 WHERE 조건을 똑같이!) -->
+	<select id="selectTotal" resultType="int">
+  		SELECT COUNT(*)
+ 		 FROM PROPERTY P
+ 	 <where>
+    	<if test="keyword != null and keyword != ''">
+     		 (P.PROPERTY_TITLE LIKE '%' || #{keyword} || '%'
+      		 OR P.PROPERTY_ADDRESS LIKE '%' || #{keyword} || '%')
+   		 </if>
+   		 <if test="type != null">
+     		 AND P.TYPE_ID = #{type}
+   		 </if>
+    	<if test="category != null">
+    		  AND P.CATEGORY_ID = #{category}
+   	 </if>
+  	</where>
+	</select>
   
   <!--매물 상세 -->
-  <select id="selectDetail"
+  	<select id="selectDetail"
   			resultType="com.example.property.dto.PropertyDTO">
-	SELECT p.* , T.TYPE_NAME, C.CATEGORY_NAME
-	FROM PROPERTY p 
-	LEFT JOIN TRADE_TYPE T ON P.TYPE_ID = T.TYPE_ID
-	LEFT JOIN CATEGORY C   ON P.CATEGORY_ID = C.CATEGORY_ID
-	WHERE p.PROPERTY_ID = #{propertyId}
+			SELECT p.* , T.TYPE_NAME, C.CATEGORY_NAME
+			FROM PROPERTY p 
+			LEFT JOIN TRADE_TYPE T ON P.TYPE_ID = T.TYPE_ID
+			LEFT JOIN CATEGORY C   ON P.CATEGORY_ID = C.CATEGORY_ID
+			WHERE p.PROPERTY_ID = #{propertyId}
   
-  </select>
+  	</select>
 
 	<!-- 매물 등록 -->
  
 	<insert id="insertProperty">
 	 <!-- INSERT 하기 전에 새 번호를 먼저 뽑아서 propertyDTO.propertyId 에 넣어 둠 -->
   	<selectKey keyProperty="propertyId" resultType="int" order="BEFORE">
-   	 SELECT SEQ_PROPERTY.NEXTVAL FROM DUAL
+   		 SELECT SEQ_PROPERTY.NEXTVAL FROM DUAL
   	</selectKey>
   		INSERT INTO PROPERTY (PROPERTY_ID, PROPERTY_TITLE, PROPERTY_ADDRESS, PROPERTY_SUPPLYAREA, PROPERTY_EXCLUSIVEAREA,
                         PROPERTY_DIRECTION, PROPERTY_YEARBUILT, PROPERTY_CONTENT, TYPE_ID, CATEGORY_ID)
-  		VALUES (SEQ_PROPERTY.NEXTVAL, #{propertyTitle}, #{propertyAddress}, #{propertySupplyArea}, #{propertyExclusiveArea},
+  		VALUES (#{propertyId} ,#{propertyTitle}, #{propertyAddress}, #{propertySupplyArea}, #{propertyExclusiveArea},
           #{propertyDirection}, #{propertyYearBuilt}, #{propertyContent}, #{typeId}, #{categoryId})
 	</insert>
+	
+	<!--매물 수정 -->
+	<update id="updateProperty">
+		UPDATE PROPERTY
+		SET PROPERTY_TITLE = #{propertyTitle},
+			PROPERTY_ADDRESS       = #{propertyAddress},
+        	PROPERTY_SUPPLYAREA    = #{propertySupplyArea},
+       		PROPERTY_EXCLUSIVEAREA = #{propertyExclusiveArea},
+         	PROPERTY_DIRECTION     = #{propertyDirection},
+         	PROPERTY_YEARBUILT     = #{propertyYearBuilt},
+         	PROPERTY_CONTENT       = #{propertyContent},
+         	TYPE_ID                = #{typeId},
+         	CATEGORY_ID            = #{categoryId}
+   		WHERE PROPERTY_ID = #{propertyId}
+	</update>
+	
+	<!-- 매물 삭제 (사진을 먼저 지운 뒤 실행) -->
+	<delete id="deleteProperty">
+  		DELETE FROM PROPERTY
+  		WHERE PROPERTY_ID = #{propertyId}
+	</delete>
   	
   	<!--=======================사진 =======================사진 =========================사진 =========================사진 ======================사진-->
   	<!--사진 저장-->
@@ -92,4 +140,6 @@
     FROM PROPERTY_PHOTO
     WHERE PROPERTY_ID = #{propertyId}
  	 </select>
+ 	 
+ 	
 </mapper>

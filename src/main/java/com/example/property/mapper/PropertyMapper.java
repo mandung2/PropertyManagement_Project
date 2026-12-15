@@ -15,15 +15,28 @@ public interface PropertyMapper {
 //	매물 목록(조회)
 //	keyword - 검색어, offset - sql조회 시작 위치, size- 한 페이지 표시할 게시글 수 
 	List<PropertyDTO> selectList(@Param("keyword")String keyword,
+								@Param("type") Integer type,
+								@Param("category") Integer category,
 								@Param("offset")int offset,
 								@Param("size")int size);
+	
+//	매물 전체 개수 
+	int selectTotal (@Param("keyword")String keyword,
+					@Param("type")Integer type,
+					@Param("category")Integer category);
 	
 //	매물 상세(조회)
 	PropertyDTO selectDetail(@Param("propertyId")int propertyId);
 	
 	
-//	게시글 추가 
+//	매물 추가 
 	void insertProperty(PropertyDTO propertyDTO);
+	
+//	매물 수정 
+	void updateProperty(PropertyDTO propertyDTO);
+	
+//	매물 삭제 
+	void deleteProperty(@Param("propertyId")int propertyId);
 	
 //	========================사진=================================
 	// 사진 1장 저장
