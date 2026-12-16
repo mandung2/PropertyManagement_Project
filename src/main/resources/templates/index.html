@@ -1,30 +1,16 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MJ부동산 | 공인중개사사무소</title>
-  <link rel="stylesheet" href="css/common.css">
-  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" th:href="@{/css/common.css}">
+  <link rel="stylesheet" th:href="@{/css/main.css}">
 </head>
 <body>
 
   <!-- ===== 헤더 (모든 화면 공통 → 나중에 Thymeleaf fragment 로 분리) ===== -->
-  <header class="header">
-    <div class="container">
-      <a href="index.html" class="logo">
-        <span class="logo-mark">MJ</span>
-        <span class="logo-text"><strong>MJ부동산</strong><small>공인중개사사무소</small></span>
-      </a>
-      <nav class="nav">
-        <a href="list.html">매물 보기</a>
-        <a href="qna.html">문의하기</a>
-        <!-- 관리자 로그인 상태에서만 -->
-        <a href="write.html" class="admin-only">매물 등록</a>
-        <a href="#" class="admin-only nav-logout" data-demo-logout>로그아웃</a>
-      </nav>
-    </div>
-  </header>
+    <header th:replace="~{fragments/layout :: header('')}"> </header>
 
   <main>
     <!-- ===== 히어로 ===== -->
@@ -36,7 +22,7 @@
           <p>매물 하나하나 발로 뛰어 확인하는 동네 공인중개사입니다.</p>
 
           <!-- 검색: 매물 보기 화면으로 keyword 전달 (GET /property/list?keyword=...) -->
-          <form class="hero-search" action="list.html" method="get">
+          <form class="hero-search" th:action="@{/property/list}" method="get">
             <span aria-hidden="true">🔍</span>
             <input type="text" name="keyword" placeholder="동네, 단지명으로 검색">
             <button type="submit" class="btn btn-accent btn-sm">검색</button>
@@ -44,9 +30,9 @@
 
           <!-- 거래 유형 바로가기 (type = TRADE_TYPE.TYPE_ID) -->
           <div class="hero-quick">
-            <a href="list.html?type=1">매매</a>
-            <a href="list.html?type=2">전세</a>
-            <a href="list.html?type=3">월세</a>
+            <a th:href="@{/property/list(type=1)}">매매</a>
+            <a th:href="@{/property/list(type=2)}">전세</a>
+            <a th:href="@{/property/list(type=3)}">월세</a>
           </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
@@ -59,14 +45,14 @@
     <div class="container">
       <!-- ===== 매물 종류 바로가기 (category = CATEGORY.CATEGORY_ID) ===== -->
       <nav class="category-grid" aria-label="매물 종류">
-        <a class="category-item" href="list.html?category=1"><span class="icon">🏢</span>아파트</a>
-        <a class="category-item" href="list.html?category=2"><span class="icon">🏬</span>오피스텔</a>
-        <a class="category-item" href="list.html?category=3"><span class="icon">🏠</span>주택</a>
-        <a class="category-item" href="list.html?category=4"><span class="icon">⛰️</span>토지</a>
-        <a class="category-item" href="list.html?category=5"><span class="icon">🛏️</span>원룸</a>
-        <a class="category-item" href="list.html?category=6"><span class="icon">🏪</span>상가</a>
-        <a class="category-item" href="list.html?category=7"><span class="icon">💼</span>사무실</a>
-        <a class="category-item" href="list.html?category=8"><span class="icon">🏭</span>공장/창고</a>
+        <a class="category-item" th:href="@{/property/list(category=1)}"><span class="icon">🏢</span>아파트</a>
+        <a class="category-item" th:href="@{/property/list(category=2)}"><span class="icon">🏬</span>오피스텔</a>
+        <a class="category-item" th:href="@{/property/list(category=3)}"><span class="icon">🏠</span>주택</a>
+        <a class="category-item" th:href="@{/property/list(category=4)}"><span class="icon">⛰️</span>토지</a>
+        <a class="category-item" th:href="@{/property/list(category=5)}"><span class="icon">🛏️</span>원룸</a>
+        <a class="category-item" th:href="@{/property/list(category=6)}"><span class="icon">🏪</span>상가</a>
+        <a class="category-item" th:href="@{/property/list(category=7)}"><span class="icon">💼</span>사무실</a>
+        <a class="category-item" th:href="@{/property/list(category=8)}"><span class="icon">🏭</span>공장/창고</a>
       </nav>
 
       <!-- ===== 최신 매물 3개 (PROPERTY_DATE 최신순 3건) ===== -->
@@ -76,35 +62,24 @@
             <small>직접 확인한 매물</small>
             <h2>최신 매물</h2>
           </div>
-          <a href="list.html">전체 보기 ›</a>
+          <a th:href="@{/property/list}">전체 보기 ›</a>
         </div>
 
         <!-- 카드 1개 = 매물 1건. Thymeleaf: th:each="p : ${latestList}" -->
         <div class="card-grid">
-          <a href="detail.html?id=12" class="property-card">
-            <div class="thumb"><div class="no-photo">사진 준비중</div><span class="badge badge-dark">월세</span></div>
-            <div class="body">
-              <p class="title">보증금 1,000/월 65 역세권 신축 투룸</p>
-              <p class="addr">서울 마포구 망원동 123-4</p>
-              <p class="meta">원룸 · 전용 33.06㎡ · 남향</p>
-            </div>
-          </a>
-          <a href="detail.html?id=11" class="property-card">
-            <div class="thumb"><div class="no-photo">사진 준비중</div><span class="badge badge-dark">전세</span></div>
-            <div class="body">
-              <p class="title">한강뷰 오피스텔 전세 3억 2,000</p>
-              <p class="addr">서울 마포구 합정동 456</p>
-              <p class="meta">오피스텔 · 전용 42.50㎡ · 남향</p>
-            </div>
-          </a>
-          <a href="detail.html?id=10" class="property-card">
-            <div class="thumb"><div class="no-photo">사진 준비중</div><span class="badge badge-dark">매매</span></div>
-            <div class="body">
-              <p class="title">초품아 30평대 아파트 매매 8억 5,000</p>
-              <p class="addr">서울 마포구 성산동 MJ아파트 101동</p>
-              <p class="meta">아파트 · 전용 84.97㎡ · 남동향</p>
-            </div>
-          </a>
+			<a th:each="p : ${latestList}"
+			   th:href="@{/property/list/{id}(id=${p.propertyId})}" class="property-card">
+			  <div class="thumb">
+			    <img th:if="${p.mainPhoto != null}" th:src="@{/upload/{name}(name=${p.mainPhoto})}" alt="매물 사진">
+			    <div class="no-photo" th:if="${p.mainPhoto == null}">사진 준비중</div>
+			    <span class="badge badge-dark" th:text="${p.typeName}">거래유형</span>
+			  </div>
+			  <div class="body">
+			    <p class="title" th:text="${p.propertyTitle}">제목</p>
+			    <p class="addr" th:text="${p.propertyAddress}">주소</p>
+			    <p class="meta" th:text="|${p.categoryName} · 전용 ${p.propertyExclusiveArea}㎡ · ${p.propertyDirection}|">정보</p>
+			  </div>
+			</a>
         </div>
       </section>
 
@@ -131,27 +106,7 @@
   </main>
 
   <!-- ===== 푸터 (관리자 링크는 여기에만 둠) ===== -->
-  <footer class="footer">
-    <div class="container">
-      <div>
-        <div class="logo">
-          <span class="logo-mark">MJ</span>
-          <span class="logo-text"><strong>MJ부동산</strong></span>
-        </div>
-        <p class="info">
-			상호 MJ부동산 공인중개사사무소 | 대표 [짱구 공인중개사]<br>
-			주소 [서울특별시 초록구/금천구 시흥동 (떡잎마을)] | 연락처 [010-0000-0000]<br>
-			중개사무소 등록번호 [00000-2026-00000]
-        </p>
-      </div>
-      <div class="right">
-        영업시간 평일 09:00 – 18:00 / 토요일 10:00 – 15:00<br>
-        © 2026 MJ부동산. All rights reserved.<br>
-        <a href="login.html" class="admin-link guest-only">🔒 관리자</a>
-      </div>
-    </div>
-  </footer>
+ <footer th:replace="~{fragments/layout :: footer}"></footer>
 
-  <script src="js/common.js"></script>
 </body>
 </html>

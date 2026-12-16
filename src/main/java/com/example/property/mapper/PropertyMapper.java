@@ -12,6 +12,9 @@ import com.example.property.dto.TradeTypeDTO;
 
 @Mapper
 public interface PropertyMapper {
+//	홈 (최신매물3개)
+	List<PropertyDTO> selectLatest();
+	
 //	매물 목록(조회)
 //	keyword - 검색어, offset - sql조회 시작 위치, size- 한 페이지 표시할 게시글 수 
 	List<PropertyDTO> selectList(@Param("keyword")String keyword,

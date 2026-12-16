@@ -3,6 +3,7 @@ package com.example.property.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -160,5 +161,10 @@ public class PropertyService {
 
 			photoNum++;
 		}
+	}
+	
+//	홈
+	public  List<PropertyDTO> getLatestList() {
+		return propertyMapper.selectLatest();
 	}
 }

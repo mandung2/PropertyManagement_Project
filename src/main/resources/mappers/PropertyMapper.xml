@@ -4,6 +4,19 @@
   "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
   
 <mapper namespace="com.example.property.mapper.PropertyMapper">
+<!-- 최신 매물 3개 (메인) -->
+	<select id="selectLatest" resultType="com.example.property.dto.PropertyDTO">
+  		SELECT P.*, T.TYPE_NAME, C.CATEGORY_NAME,
+         	(SELECT PH.PHOTO_NAME FROM PROPERTY_PHOTO PH
+          	 WHERE PH.PROPERTY_ID = P.PROPERTY_ID
+           	ORDER BY PH.PHOTO_NUM FETCH FIRST 1 ROWS ONLY) AS MAIN_PHOTO
+  		FROM PROPERTY P
+ 	 	LEFT JOIN TRADE_TYPE T ON P.TYPE_ID = T.TYPE_ID
+ 		LEFT JOIN CATEGORY C   ON P.CATEGORY_ID = C.CATEGORY_ID
+  		ORDER BY P.PROPERTY_DATE DESC
+  			FETCH FIRST 3 ROWS ONLY
+	</select>
+
 
 <!-- 매물 목록 (검색 + 필터 + 페이징) -->
 	<select id="selectList" resultType="com.example.property.dto.PropertyDTO">
