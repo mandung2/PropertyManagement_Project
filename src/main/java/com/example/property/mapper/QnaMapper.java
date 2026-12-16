@@ -26,4 +26,10 @@ public interface QnaMapper {
 	
 	// 문의  상세? 조회 (수정 /삭제용)
 	QnaDTO selectQna(@Param("qnaId") int qnaId);
+	
+	// 문의 댓글 등록 	
+	void insertComment(QnaCommentDTO commentDTO);
+	
+	// 답변 완료 표시 
+	void updateAnswer(@Param("qnaId")int qnaId);
 }

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.example.property.dto.PropertyDTO;
+import com.example.property.dto.QnaCommentDTO;
 import com.example.property.dto.QnaDTO;
 import com.example.property.service.PropertyService;
 import com.example.property.service.QnaService;
@@ -116,6 +117,50 @@ public class QnaController {
 		result.put("success", true);
 		return result;
 	}
+	
+//	문의 댓글 등록 (AJAX) POST /property/qna/{qnaId}/comment
+	@PostMapping("/qna/{qnaId}/comment")
+	@ResponseBody
+	public Map<String, Object>comment(@PathVariable("qnaId")int qnaId,
+									@RequestBody QnaCommentDTO commentDTO, 
+									HttpSession session ){
+		Map<String, Object>result = new HashMap<>();
+		
+		//내용 X -> false
+		if(commentDTO.getCommentContent()==null || commentDTO.getCommentContent().trim().isEmpty()) {
+			result.put("success",false);
+			result.put("message", "내용을 입력해주세요.");
+			return result;
+		}
+		
+		//관리자 여부 
+		Object loginManager = session.getAttribute("loginManager");
+		
+		// 본인 확인 
+		List<Integer>verifiedIds = (List<Integer>)session.getAttribute("verifiedIds");
+		boolean verified =false;
+		if (verifiedIds != null && verifiedIds.contains(qnaId)) {
+			verified = true;
+		}
+		
+		if(loginManager != null) {
+			commentDTO.setCommentUserType("MANAGER");
+		}else if(verified) {
+			commentDTO.setCommentUserType("USER");
+		}else {
+			result.put("success", false);
+			result.put("message", "댓글을 작성할 권한이 없습니다.");
+			return result;
+		}
+		
+		// 문의 저장
+		commentDTO.setQnaId(qnaId);
+		qnaService.insertComment(commentDTO);
+		
+		result.put("success", true);
+		return result;
+	}
+
 	
 }
 	

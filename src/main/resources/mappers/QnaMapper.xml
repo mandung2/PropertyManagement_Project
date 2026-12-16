@@ -41,5 +41,16 @@
       FROM QNA 
       WHERE QNA_ID = #{qnaId}
 	</select>
+	
+	<!-- 문의 댓글 등록 -->
+	<insert id="insertComment">
+    	INSERT INTO QNA_COMMENT (COMMENT_ID, COMMENT_USERTYPE, COMMENT_CONTENT, COMMENT_DATE, QNA_ID)
+    	VALUES (SEQ_COMMENT.NEXTVAL, #{commentUserType}, #{commentContent}, SYSDATE, #{qnaId})
+	</insert>
+
+	<!-- 답변 완료 표시 -->
+	<update id="updateAnswer">
+    	UPDATE QNA SET QNA_ANSWER = 'Y' WHERE QNA_ID = #{qnaId}
+	</update>
 
 </mapper>

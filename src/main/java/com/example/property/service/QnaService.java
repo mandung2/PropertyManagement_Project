@@ -4,7 +4,9 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.example.property.dto.QnaCommentDTO;
 import com.example.property.dto.QnaDTO;
 import com.example.property.mapper.QnaMapper;
 
@@ -44,6 +46,22 @@ public class QnaService {
 		}
 		String input = qnaPhone.replace("-", "").trim();
 		return input.equals(qna.getQnaPhone().replace("-", "").trim());
+	}
+	
+	// 문의하기 - 댓글 등록 
+	@Transactional
+	public void insertComment(QnaCommentDTO commentDTO) {
+		qnaMapper.insertComment(commentDTO);
+		
+		//userType = MANAGER/USER
+		String userType = commentDTO.getCommentUserType();
+		
+		int qnaId = commentDTO.getQnaId();
+		
+		//관리자가 댓글을 달아야---> 답변완료 표시 
+		if(userType.equals("MANAGER")) {
+			qnaMapper.updateAnswer(qnaId);
+		}
 	}
 	
 	
