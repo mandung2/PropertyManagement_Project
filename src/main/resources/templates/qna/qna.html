@@ -1,32 +1,20 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>문의하기 | MJ부동산</title>
-  <link rel="stylesheet" href="css/common.css">
-  <link rel="stylesheet" href="css/qna.css">
+  <link rel="stylesheet" th:href="@{/css/common.css}">
+  <link rel="stylesheet" th:href="@{/css/qna.css}">
 </head>
 <body>
 
-  <header class="header">
-    <div class="container">
-      <a href="index.html" class="logo">
-        <span class="logo-mark">MJ</span>
-        <span class="logo-text"><strong>MJ부동산</strong><small>공인중개사사무소</small></span>
-      </a>
-      <nav class="nav">
-        <a href="list.html">매물 보기</a>
-        <a href="qna.html" class="active">문의하기</a>
-        <a href="write.html" class="admin-only">매물 등록</a>
-        <a href="#" class="admin-only nav-logout" data-demo-logout>로그아웃</a>
-      </nav>
-    </div>
-  </header>
+  <header th:replace="~{fragments/layout :: header('qna')}"></header>
 
   <!--
-    URL: GET /property/qna  (매물 상세에서 오면 /property/qna?propertyId=12)
-    등록·목록·답변·삭제는 모두 fetch(AJAX) → 페이지 새로고침 없음 (js/qna.js)
+    URL: GET /property/qna?page=1   (매물 상세에서 오면 &propertyId=12)
+    목록은 Thymeleaf 로 서버에서 그림 → 볼 권한 없는 비밀글 내용은 HTML 에 아예 안 들어감
+    등록·본인확인·답변·수정·삭제는 fetch(AJAX) 로 보내고, 성공하면 새로고침해서 목록을 다시 그림 (js/qna.js)
   -->
   <main class="container">
     <div class="page-head">
@@ -34,16 +22,16 @@
       <p>매물·상담 관련 궁금한 점을 무엇이든 남겨주세요. 확인 후 답변드립니다.</p>
     </div>
 
-    <!-- ===== 문의 남기기 ===== -->
+    <!-- ===================== 문의 남기기 ===================== -->
     <h2 class="qna-section-title">문의 남기기</h2>
     <form class="panel qna-form" id="qnaForm" novalidate>
 
-      <!-- 매물 상세에서 들어온 경우에만 표시 (propertyId 함께 전송) -->
-      <div class="property-tag" id="propertyTag" hidden>
-        🏠 <span id="propertyTagTitle">[매물 제목]</span> 관련 문의
+      <!-- 매물 상세에서 들어온 경우에만 표시 (propertyId 가 0 이면 일반 문의) -->
+      <div class="property-tag" id="propertyTag" th:if="${propertyId != 0}">
+        🏠 <span th:text="|[${propertyTitle}]|">[매물 제목]</span> 관련 문의
         <button type="button" id="propertyTagRemove" aria-label="매물 선택 해제">✕</button>
-        <input type="hidden" name="propertyId" id="propertyId">
       </div>
+      <input type="hidden" name="propertyId" id="propertyId" th:value="${propertyId}">
 
       <div class="row-2">
         <div class="field">
@@ -75,35 +63,141 @@
       </div>
     </form>
 
-    <!-- ===== 문의 목록 (JS 가 채움) ===== -->
-    <h2 class="qna-section-title">문의 목록 <small>총 <span id="qnaTotal">0</span>건</small></h2>
-    <div class="qna-list" id="qnaList"></div>
-    <nav class="pagination" id="qnaPaging" aria-label="문의 페이지"></nav>
+    <!-- ===================== 문의 목록 ===================== -->
+    <h2 class="qna-section-title">문의 목록 <small>총 <span th:text="${total}">0</span>건</small></h2>
+
+    <div class="qna-list" id="qnaList">
+
+      <p class="qna-empty" th:if="${#lists.isEmpty(qnaList)}">아직 등록된 문의가 없습니다. 첫 문의를 남겨주세요!</p>
+
+      <!--
+        문의 1건. 화면에서 쓰는 3가지 상태
+          isAdmin  : 관리자 로그인
+          verified : 이 글의 작성자 본인 확인(연락처)을 마침 (세션의 verifiedIds 에 글 번호가 있음)
+          canSee   : 내용을 볼 수 있음 = 일반글 or 관리자 or 본인 확인
+      -->
+      <article class="qna-item" th:each="qna : ${qnaList}"
+               th:with="isAdmin=${session.loginManager != null},
+                        verified=${verifiedIds != null and #lists.contains(verifiedIds, qna.qnaId)},
+                        canSee=${qna.qnaSecret == 'N' or session.loginManager != null or (verifiedIds != null and #lists.contains(verifiedIds, qna.qnaId))}"
+               th:attr="data-id=${qna.qnaId}">
+
+        <!-- ===== 제목 줄 ===== -->
+        <div class="qna-item-head">
+          <div>
+            <div class="qna-item-title">
+              <th:block th:if="${canSee}">
+                <span class="badge badge-dark" th:if="${qna.propertyTitle != null}" th:text="${qna.propertyTitle}">매물 제목</span>
+                <span th:if="${qna.qnaSecret == 'Y'}">🔒</span>
+                <span th:text="${qna.qnaTitle}">문의 제목</span>
+              </th:block>
+              <span th:unless="${canSee}">🔒 비밀글입니다</span>
+
+              <span class="status done" th:if="${qna.qnaAnswer == 'Y'}">답변 완료</span>
+              <span class="status wait" th:unless="${qna.qnaAnswer == 'Y'}">답변 대기</span>
+            </div>
+            <!-- 이름은 첫 글자만 보여줌 (예: 김**) / 연락처는 화면에 절대 출력하지 않음 -->
+            <p class="qna-meta"
+               th:text="|${#strings.substring(qna.qnaUser, 0, 1)}** · ${#dates.format(qna.qnaDate, 'yyyy.MM.dd HH:mm')}|">작성자 · 날짜</p>
+          </div>
+
+          <!-- ===== 오른쪽 버튼 ===== -->
+          <div class="qna-item-actions">
+            <!-- 관리자 : 삭제만 (수정 불가) -->
+            <button type="button" class="btn btn-danger btn-sm" data-action="delete" th:if="${isAdmin}">삭제</button>
+
+            <!-- 본인 확인을 마친 작성자 : 수정 / 삭제 -->
+            <th:block th:if="${!isAdmin and verified}">
+              <button type="button" class="btn btn-outline btn-sm" data-action="edit-open">수정</button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="delete">삭제</button>
+            </th:block>
+
+            <!-- 그 외 : 누르면 본인 확인 창이 열림 -->
+            <th:block th:if="${!isAdmin and !verified}">
+              <button type="button" class="btn btn-outline btn-sm" data-action="verify-open">수정</button>
+              <button type="button" class="btn btn-danger btn-sm" data-action="verify-open">삭제</button>
+            </th:block>
+          </div>
+        </div>
+
+        <!-- ===== 본문 ===== -->
+        <p class="qna-content" th:if="${canSee}" th:text="${qna.qnaContent}">문의 내용</p>
+        <th:block th:unless="${canSee}">
+          <p class="qna-secret-msg">작성자와 관리자만 볼 수 있는 글이에요.</p>
+          <button type="button" class="btn btn-outline btn-sm reply-toggle" data-action="verify-open">🔒 문의 보기</button>
+        </th:block>
+
+        <!-- ===== 본인 확인 박스 (처음엔 숨김) ===== -->
+        <div class="verify-box" data-box="verify" hidden th:unless="${isAdmin or verified}">
+          <p>본인 확인이 필요해요 <small style="font-weight:400;color:var(--text-sub)">작성 시 입력한 연락처를 적어주세요</small></p>
+          <div class="inline">
+            <input class="input" type="tel" placeholder="01012345678" data-field="verifyPhone">
+            <button type="button" class="btn btn-primary btn-sm" data-action="verify">확인</button>
+            <button type="button" class="btn btn-outline btn-sm" data-action="close">닫기</button>
+          </div>
+        </div>
+
+        <!-- ===== 수정 박스 (본인 확인한 작성자만, 처음엔 숨김) ===== -->
+        <div class="edit-box" data-box="edit" hidden th:if="${!isAdmin and verified}">
+          <input class="input" type="text" maxlength="100" data-field="editTitle" th:value="${qna.qnaTitle}">
+          <textarea class="textarea" maxlength="600" data-field="editContent" th:text="${qna.qnaContent}"></textarea>
+          <div class="buttons">
+            <button type="button" class="btn btn-outline btn-sm" data-action="close">취소</button>
+            <button type="button" class="btn btn-primary btn-sm" data-action="edit-save">수정 완료</button>
+          </div>
+        </div>
+
+        <!-- ===== 답변 · 대댓글 (볼 수 있을 때만) ===== -->
+        <th:block th:if="${canSee}">
+          <div class="comments" th:if="${!#lists.isEmpty(qna.comments)}">
+            <div th:each="c : ${qna.comments}"
+                 th:class="${c.commentUserType == 'MANAGER'} ? 'comment manager' : 'comment user'">
+              <p class="who">
+                ↳ <span th:text="${c.commentUserType == 'MANAGER'} ? 'MJ부동산 (관리자)' : |${#strings.substring(qna.qnaUser, 0, 1)}** (작성자)|">작성자</span>
+                <time th:text="${#dates.format(c.commentDate, 'yyyy.MM.dd HH:mm')}">날짜</time>
+              </p>
+              <p class="text" th:text="${c.commentContent}">댓글 내용</p>
+            </div>
+          </div>
+
+          <!-- 관리자 : 답변 입력창 항상 표시 -->
+          <div class="reply-box" th:if="${isAdmin}">
+            <textarea class="textarea" maxlength="600" data-field="commentContent"
+                      th:placeholder="${qna.qnaAnswer == 'Y'} ? '추가 답변을 입력하세요' : '답변을 입력하세요'"></textarea>
+            <button type="button" class="btn btn-primary" data-action="comment">답변 등록</button>
+          </div>
+
+          <!-- 작성자 : 관리자 답변이 있을 때만 대댓글 -->
+          <th:block th:if="${!isAdmin and qna.qnaAnswer == 'Y'}">
+            <div class="reply-box" th:if="${verified}">
+              <textarea class="textarea" maxlength="600" data-field="commentContent" placeholder="관리자 답변에 대한 댓글을 입력하세요"></textarea>
+              <button type="button" class="btn btn-primary" data-action="comment">등록</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm reply-toggle" data-action="verify-open"
+                    th:unless="${verified}">↳ 답글 달기</button>
+          </th:block>
+        </th:block>
+      </article>
+    </div>
+
+    <!-- ===================== 페이징 (5개씩) ===================== -->
+    <nav class="pagination" aria-label="문의 페이지" th:if="${total > 0}">
+      <a th:if="${page > 1}" th:href="@{/property/qna(page=${page - 1})}">‹</a>
+      <span class="disabled" th:unless="${page > 1}">‹</span>
+
+      <th:block th:each="i : ${#numbers.sequence(1, totalPage)}">
+        <span class="current" th:if="${i == page}" th:text="${i}">1</span>
+        <a th:unless="${i == page}" th:href="@{/property/qna(page=${i})}" th:text="${i}">2</a>
+      </th:block>
+
+      <a th:if="${page < totalPage}" th:href="@{/property/qna(page=${page + 1})}">›</a>
+      <span class="disabled" th:unless="${page < totalPage}">›</span>
+    </nav>
     <p class="page-info">한 페이지에 최신순으로 5개씩 표시됩니다.</p>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <div>
-        <div class="logo">
-          <span class="logo-mark">MJ</span>
-          <span class="logo-text"><strong>MJ부동산</strong></span>
-        </div>
-        <p class="info">
-          상호 MJ부동산 공인중개사사무소 | 대표 [대표 공인중개사]<br>
-          주소 [사무소 주소] | 연락처 [전화번호]<br>
-          중개사무소 등록번호 [등록번호]
-        </p>
-      </div>
-      <div class="right">
-        영업시간 평일 09:00 – 18:00 / 토요일 10:00 – 15:00<br>
-        © 2026 MJ부동산. All rights reserved.<br>
-        <a href="login.html" class="admin-link guest-only">🔒 관리자</a>
-      </div>
-    </div>
-  </footer>
+  <footer th:replace="~{fragments/layout :: footer}"></footer>
 
-  <script src="js/common.js"></script>
-  <script src="js/qna.js"></script>
+  <script th:src="@{/js/qna.js}"></script>
 </body>
 </html>

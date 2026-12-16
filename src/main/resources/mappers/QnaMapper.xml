@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.property.mapper.QnaMapper">
+
+  <!-- 문의 목록 (최신순, 페이징)  -->
+  <select id="selectQnaList" resultType="com.example.property.dto.QnaDTO">
+    SELECT Q.*, P.PROPERTY_TITLE
+    FROM QNA Q
+    LEFT JOIN PROPERTY P ON Q.PROPERTY_ID = P.PROPERTY_ID
+    ORDER BY Q.QNA_DATE DESC
+    OFFSET #{offset} ROWS FETCH NEXT #{size} ROWS ONLY
+  </select>
+
+  <!-- 문의 전체 개수 -->
+  <select id="selectQnaTotal" resultType="int">
+    SELECT COUNT(*) FROM QNA
+  </select>
+
+  <!-- 문의 등록  -->
+  <insert id="insertQna">
+    INSERT INTO QNA (QNA_ID, QNA_USER, QNA_PHONE, QNA_TITLE, QNA_CONTENT,
+                     QNA_SECRET, QNA_AGREE, PROPERTY_ID)
+    VALUES (SEQ_QNA.NEXTVAL, #{qnaUser}, #{qnaPhone}, #{qnaTitle}, #{qnaContent},
+        #{qnaSecret}, #{qnaAgree}, NULLIF(#{propertyId}, 0))
+  </insert>
+
+  <!-- 문의댓글 목록 -->
+  <select id="selectCommentList" resultType="com.example.property.dto.QnaCommentDTO">
+    SELECT *
+    FROM QNA_COMMENT
+    WHERE QNA_ID = #{qnaId}
+    ORDER BY COMMENT_DATE
+  </select>
+  
+  <!-- 문의 하나 조회 -->
+	<select id="selectQna" resultType="com.example.property.dto.QnaDTO">
+      SELECT * 
+      FROM QNA 
+      WHERE QNA_ID = #{qnaId}
+	</select>
+
+</mapper>

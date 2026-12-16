@@ -1,0 +1,50 @@
+package com.example.property.service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.property.dto.QnaDTO;
+import com.example.property.mapper.QnaMapper;
+
+@Service
+public class QnaService {
+	@Autowired
+	private QnaMapper qnaMapper;
+	
+	//문의 목록 
+	public List<QnaDTO> getQnaList(int offset, int size){
+		List<QnaDTO> list = qnaMapper.selectQnaList(offset, size);
+		for(QnaDTO qna : list) {
+			qna.setComments(qnaMapper.selectCommentList(qna.getQnaId()));
+		}
+		return list;
+	}
+	
+	
+	//문의 전체 개수 
+	public int getQnaTotal() {
+		return qnaMapper.selectQnaTotal();
+	}
+	
+	//문의 등록 
+	public void insertQna(QnaDTO qnaDTO) {
+		qnaDTO.setQnaSecret("Y".equals(qnaDTO.getQnaSecret()) ? "Y" : "N");
+		qnaDTO.setQnaAgree("Y".equals(qnaDTO.getQnaAgree()) ? "Y" : "N");
+		qnaMapper.insertQna(qnaDTO);
+	}
+	
+	//본인확인
+	public boolean checkPhone(int qnaId, String qnaPhone) {
+		QnaDTO qna = qnaMapper.selectQna(qnaId);
+		
+		if(qna==null || qnaPhone== null) {
+			return false;
+		}
+		String input = qnaPhone.replace("-", "").trim();
+		return input.equals(qna.getQnaPhone().replace("-", "").trim());
+	}
+	
+	
+}

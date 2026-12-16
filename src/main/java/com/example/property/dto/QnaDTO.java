@@ -1,6 +1,7 @@
 package com.example.property.dto;
 
 import java.util.Date;
+import java.util.List;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,5 +20,10 @@ public class QnaDTO {
 		private Date qnaDate; // 등록일 
 		private int propertyId;//매물 번호 
 		private String qnaAnswer;   // QNA_ANSWER ('Y' / 'N')
+		
+//		=========================
+		private String propertyTitle; //매물 문의하기 ->매물 제목 가져오기 위ㅐ 
+		private List<QnaCommentDTO> comments; //답변+대댓글 리스트 
+		private boolean cansee; //비밀글 볼 권한 여부 
 		
 }
