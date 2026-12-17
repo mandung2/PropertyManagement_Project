@@ -1,7 +1,7 @@
 /* =========================================================
    문의하기 화면 JS
    - 목록은 Thymeleaf 가 서버에서 그림 (비밀글 내용은 권한이 없으면 HTML 에 없음)
-   - 이 파일은 "보내기"만 담당 : 등록 / 본인 확인 / 답변·대댓글 / 수정 / 삭제
+   - 이 파일은 "보내기"만 담당 : 등록 / 본인 확인 / 답변·대댓글 / 문의 수정·삭제 / 댓글 수정·삭제
    - 서버 응답은 { success: true/false, message: "..." }
    - 성공하면 location.reload() 로 새로고침해서 목록을 다시 그림
    ========================================================= */
@@ -133,10 +133,43 @@ qnaList.addEventListener("click", async function (e) {
         break;
       }
 
-      // 삭제   POST /property/qna/{id}/delete
+      // 문의 삭제   POST /property/qna/{id}/delete
+      // 실제로 지우지 않고 "삭제된 글입니다"로 표시 (관리자 답변은 남음)
       case "delete": {
-        if (!confirm("문의를 삭제할까요? 답변도 함께 삭제됩니다.")) return;
+        if (!confirm("문의를 삭제할까요?")) return;
         const result = await postJson("/property/qna/" + qnaId + "/delete");
+        if (result.success) location.reload();
+        else alert(result.message || "삭제에 실패했습니다.");
+        break;
+      }
+
+      // ----- 여기부터 댓글 (버튼이 속한 댓글의 번호 = data-comment-id) -----
+
+      // 댓글 수정 창 열기
+      case "comment-edit-open": {
+        const comment = btn.closest(".comment");
+        comment.querySelector('[data-box="comment-edit"]').hidden = false;
+        break;
+      }
+
+      // 댓글 수정 저장   POST /property/qna/comment/{commentId}/update   { commentContent }
+      case "comment-edit-save": {
+        const comment = btn.closest(".comment");
+        const commentId = comment.dataset.commentId;
+        const content = comment.querySelector('[data-field="commentEditContent"]').value.trim();
+        if (!content) { alert("내용을 입력해 주세요."); return; }
+        const result = await postJson("/property/qna/comment/" + commentId + "/update", { commentContent: content });
+        if (result.success) location.reload();
+        else alert(result.message || "수정에 실패했습니다.");
+        break;
+      }
+
+      // 댓글 삭제   POST /property/qna/comment/{commentId}/delete
+      // 실제로 지우지 않고 "삭제된 댓글입니다"로 표시
+      case "comment-delete": {
+        if (!confirm("댓글을 삭제할까요?")) return;
+        const commentId = btn.closest(".comment").dataset.commentId;
+        const result = await postJson("/property/qna/comment/" + commentId + "/delete");
         if (result.success) location.reload();
         else alert(result.message || "삭제에 실패했습니다.");
         break;

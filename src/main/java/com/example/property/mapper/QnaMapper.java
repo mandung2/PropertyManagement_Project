@@ -32,4 +32,19 @@ public interface QnaMapper {
 	
 	// 답변 완료 표시 
 	void updateAnswer(@Param("qnaId")int qnaId);
+	
+	// 문의 수정 
+	void updateQna(QnaDTO qnaDTO);
+	
+	// 문의 삭제 
+	void deleteQna(@Param("qnaId")int qnaId);
+	
+	// 댓글 조회 
+	QnaCommentDTO selectQnaComment(@Param("commentId")int commentId);
+	
+	// 댓글 수정 
+	void updateComment (QnaCommentDTO qnaCommentDTO);
+	
+	// 댓글 삭제 
+	void deleteComment(@Param("commentId")int commentId);
 }

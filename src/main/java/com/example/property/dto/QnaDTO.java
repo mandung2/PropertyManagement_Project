@@ -26,4 +26,7 @@ public class QnaDTO {
 		private List<QnaCommentDTO> comments; //답변+대댓글 리스트 
 		private boolean cansee; //비밀글 볼 권한 여부 
 		
+//		=======================
+		private String qnaDeleted; //삭제 여부
+		
 }

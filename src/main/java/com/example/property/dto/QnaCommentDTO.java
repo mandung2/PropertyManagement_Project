@@ -14,4 +14,7 @@ public class QnaCommentDTO {
 	private Date commentDate; // 작성일
 	private int qnaId; // 문의번호 
 	
+	//-----------------------
+	private String commentDeleted; //삭제 여부 
+	
 }

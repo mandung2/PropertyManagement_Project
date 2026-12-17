@@ -71,3 +71,22 @@
 }
 
 .qna-form .row-2 > .field { margin-top: 0; }
+
+/* ===== 9단계 : 삭제 표시 + 댓글 수정·삭제 버튼 (qna.css 맨 아래에 붙여 넣기) ===== */
+
+/* "삭제된 글입니다" / "삭제된 댓글입니다" */
+.deleted-text { color: var(--text-sub); font-style: italic; font-weight: 400; }
+
+/* 댓글 오른쪽 작은 수정·삭제 버튼 */
+.comment .who { display: flex; align-items: center; gap: 6px; }
+.comment-actions { margin-left: auto; display: flex; gap: 8px; }
+.btn-text {
+  background: none; border: none; padding: 0; cursor: pointer;
+  font-size: 12px; font-weight: 400; color: var(--text-sub);
+}
+.btn-text:hover { text-decoration: underline; }
+.btn-text.danger { color: #c0392b; }
+
+/* 댓글 수정 박스는 댓글 안에서 꽉 차게 */
+.comment .edit-box { max-width: none; }
+

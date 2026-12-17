@@ -161,6 +161,160 @@ public class QnaController {
 		return result;
 	}
 
+//	================문의 수정 =======================================================================
+	
+	// 본인 확인 
+	private boolean isVerified(HttpSession session, int qnaId) {
+		List<Integer> verifiedIds = (List<Integer>)session.getAttribute("verifiedIds");
+		if(verifiedIds == null) {
+			return false;
+		}
+		return verifiedIds.contains(qnaId);
+	}
+	
+	// 수정 삭제 권한 확인
+	private boolean canEditComment(HttpSession session, QnaCommentDTO comment) {
+		String userType = comment.getCommentUserType();
+		
+		if(userType.equals("MANAGER")) {
+			return session.getAttribute("loginManager")!=null;
+		}else {
+			return isVerified(session, comment.getQnaId());
+		}
+	}
+	
+	// 문의 수정 (AJAX) POST/property/qna/{qnaId}/update
+	@PostMapping("/qna/{qnaId}/update")
+	@ResponseBody
+	public Map<String, Object> updateQna(@PathVariable("qnaId")int qnaId,
+										@RequestBody QnaDTO qnaDTO, 
+										HttpSession session){
+		Map<String, Object>result = new HashMap<>();
+		
+		//qna Id null값 확인 
+		QnaDTO qna = qnaService.getQna(qnaId);
+		if(qna==null || qna.getQnaDeleted().equals("Y")) {
+			result.put("success", false);
+			result.put("message", "존재하지 않는 문의입니다.");
+			return result;
+		}
+		
+		// 본인 확인 
+		if(!isVerified(session, qnaId)) {
+			result.put("success", false);
+			result.put("message", "수정 권한이 없습니다.");
+			return result;
+		}
+		
+		//제목,내용 비어있으면 x
+		if(qnaDTO.getQnaTitle()==null || qnaDTO.getQnaTitle().trim().isEmpty() || 
+				qnaDTO.getQnaContent()==null || qnaDTO.getQnaContent().trim().isEmpty()) {
+			result.put("success", false);
+			result.put("message", "제목과 내용을 입력하십시오.");
+			return result;
+		}
+		
+		//수정 
+		qnaDTO.setQnaId(qnaId);
+		qnaService.updateQna(qnaDTO);
+		result.put("success", true);
+		return result;
+	}
+	
+//	==============문의 삭제=====================================
+	// 문의 삭제 (AJAX) POST /property/qna/{qnaId}/delete
+	@PostMapping("/qna/{qnaId}/delete")
+	@ResponseBody
+	public Map<String, Object> deleteQna(@PathVariable("qnaId")int qnaId, 
+										HttpSession session){
+		Map<String, Object>result = new HashMap<>();
+		// qna id null 값 확인 
+		QnaDTO qna = qnaService.getQna(qnaId);
+		if(qna==null || qna.getQnaDeleted().equals("Y")) {
+			result.put("success", false);
+			result.put("message", "존재하지 않는 문의입니다.");
+			return result;
+		}
+		
+		// 관리자나 본인만 
+		boolean isAdmin = session.getAttribute("loginManager")!=null;
+		if(!isAdmin && !isVerified(session,qnaId)) {
+			result.put("success", false);
+			result.put("message", "삭제 권한이 없습니다.");
+			return result;
+		}
+		
+		//삭제 표시 
+		qnaService.deleteQna(qnaId);
+		result.put("success", true);
+		return result;
+	}
+	
+//	================댓글 수정 ===========================
+	// 댓글 수정 (AJAX) POST/property/qna/comment/{commentId}/update
+	@PostMapping("/qna/comment/{commentId}/update")
+	@ResponseBody
+	public Map<String, Object> updateComment(@PathVariable("commentId")int commentId,
+										@RequestBody QnaCommentDTO commentDTO, 
+										HttpSession session){
+		Map<String, Object>result = new HashMap<>();
+		
+		//qnacomment Id null값 확인 
+		QnaCommentDTO comment = qnaService.getComment(commentId);
+		if(comment==null || comment.getCommentDeleted().equals("Y")) {
+			result.put("success", false);
+			result.put("message", "존재하지 않는 댓글입니다.");
+			return result;
+		}
+		
+		// 본인 확인 
+		if(!canEditComment(session, comment)) {
+			result.put("success", false);
+			result.put("message", "수정 권한이 없습니다.");
+			return result;
+		}
+		
+		//내용 비어있으면 x
+		if(commentDTO.getCommentContent()==null || commentDTO.getCommentContent().trim().isEmpty()) {
+			result.put("success", false);
+			result.put("message", "내용을 입력하십시오.");
+			return result;
+		}
+		
+		//수정 
+		commentDTO.setCommentId(commentId);
+		qnaService.updateComment(commentDTO);
+		result.put("success", true);
+		return result;
+	}
+	
+//	===============댓글 삭제 =================================
+	// 댓글 삭제 (AJAX) POST /property/comment/{commentId}/delete
+	@PostMapping("/qna/comment/{commentId}/delete")
+	@ResponseBody
+	public Map<String, Object> deleteComment(@PathVariable("commentId")int commentId, 
+										HttpSession session){
+		Map<String, Object>result = new HashMap<>();
+		// commentId null 값 확인 
+		QnaCommentDTO comment = qnaService.getComment(commentId);
+		if(comment==null || comment.getCommentDeleted().equals("Y")) {
+			result.put("success", false);
+			result.put("message", "존재하지 않는 댓글입니다.");
+			return result;
+		}
+		
+		// 관리자나 본인만 
+		if(!canEditComment(session,comment)) {
+			result.put("success", false);
+			result.put("message", "삭제 권한이 없습니다.");
+			return result;
+		}
+		
+		//삭제 표시 
+		qnaService.deleteComment(commentId);
+		result.put("success", true);
+		return result;
+	}
 	
 }
 	

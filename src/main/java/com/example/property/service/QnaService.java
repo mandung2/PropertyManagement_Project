@@ -64,5 +64,30 @@ public class QnaService {
 		}
 	}
 	
+	//문의 조회 
+	public QnaDTO getQna(int qnaId) {
+		return qnaMapper.selectQna(qnaId);
+	}
 	
+	//문의 수정 
+	public void updateQna(QnaDTO qnaDTO) {
+		qnaMapper.updateQna(qnaDTO);
+	}
+	//문의 삭제 
+	public void deleteQna(int qnaId) {
+		qnaMapper.deleteQna(qnaId);
+	}
+	
+	//댓글 조회 
+	public QnaCommentDTO getComment(int commentId) {
+		return qnaMapper.selectQnaComment(commentId);
+	}
+	// 댓글 수정 
+	public void updateComment(QnaCommentDTO commentDTO) {
+		qnaMapper.updateComment(commentDTO);
+	}
+	//댓글 삭제 
+	public void deleteComment(int commentId) {
+		qnaMapper.deleteComment(commentId);
+	}
 }

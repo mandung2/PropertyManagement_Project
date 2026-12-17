@@ -52,5 +52,41 @@
 	<update id="updateAnswer">
     	UPDATE QNA SET QNA_ANSWER = 'Y' WHERE QNA_ID = #{qnaId}
 	</update>
+	
+	<!-- 문의 수정  -->
+	<update id="updateQna">
+    	UPDATE QNA
+    	SET QNA_TITLE = #{qnaTitle},
+        	QNA_CONTENT = #{qnaContent}
+    	WHERE QNA_ID = #{qnaId}
+	</update>
+
+	<!-- 문의 삭제 -->
+	<update id="deleteQna">
+    	UPDATE QNA 
+    	SET QNA_DELETED = 'Y' 
+    	WHERE QNA_ID = #{qnaId}
+	</update>
+
+	<!-- 댓글 조회 -->
+	<select id="selectComment" resultType="com.example.property.dto.QnaCommentDTO">
+    	SELECT * 
+    	FROM QNA_COMMENT 
+    	WHERE COMMENT_ID = #{commentId}
+	</select>
+
+	<!-- 댓글 수정  -->
+	<update id="updateComment">
+    	UPDATE QNA_COMMENT
+    	SET COMMENT_CONTENT = #{commentContent}
+    	WHERE COMMENT_ID = #{commentId}
+	</update>
+
+	<!-- 댓글 삭제  -->
+	<update id="deleteComment">
+    	UPDATE QNA_COMMENT 
+    	SET COMMENT_DELETED = 'Y' 
+    	WHERE COMMENT_ID = #{commentId}
+	</update>
 
 </mapper>
